@@ -2,6 +2,8 @@
 
 **中文** | [English](README_EN.md)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-2E7D6B.svg?style=flat-square)](LICENSE) ![Python](https://img.shields.io/badge/Python-3.10-21567B.svg?style=flat-square) ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-21567B.svg?style=flat-square) ![Model](https://img.shields.io/badge/Model-LLaMA2--7B-16202B.svg?style=flat-square) ![PEFT](https://img.shields.io/badge/PEFT-LoRA%20r%3D16%20%C2%B7%200.10%25-8C5A3B.svg?style=flat-square) ![Datasets](https://img.shields.io/badge/Datasets-3-6B7785.svg?style=flat-square)
+
 用 **LLaMA2-7B + LoRA** 做英文假新闻二分类检测（真实 / 虚假）的复现工程，配套 UUM 硕士研究报告《AN IMPROVED LARGE LANGUAGE MODEL FOR FAKE NEWS RECOGNITION SYSTEM》的实验代码与数据。
 
 - 模型：`togethercomputer/Llama-2-7B-32K-Instruct`，套 `LlamaForSequenceClassification`（num_labels=2）+ PEFT/LoRA

@@ -2,6 +2,8 @@
 
 [中文](README.md) | **English**
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-2E7D6B.svg?style=flat-square)](LICENSE) ![Python](https://img.shields.io/badge/Python-3.10-21567B.svg?style=flat-square) ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-21567B.svg?style=flat-square) ![Model](https://img.shields.io/badge/Model-LLaMA2--7B-16202B.svg?style=flat-square) ![PEFT](https://img.shields.io/badge/PEFT-LoRA%20r%3D16%20%C2%B7%200.10%25-8C5A3B.svg?style=flat-square) ![Datasets](https://img.shields.io/badge/Datasets-3-6B7785.svg?style=flat-square)
+
 A reproduction project for binary English fake-news detection (real / fake) using **LLaMA2-7B + LoRA**, together with the code and data behind the UUM master's research report *AN IMPROVED LARGE LANGUAGE MODEL FOR FAKE NEWS RECOGNITION SYSTEM*.
 
 - Model: `togethercomputer/Llama-2-7B-32K-Instruct` wrapped with `LlamaForSequenceClassification` (num_labels=2) + PEFT/LoRA
