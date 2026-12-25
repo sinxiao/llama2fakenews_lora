@@ -118,7 +118,7 @@ Once everything is reduced to `text` + `Type`, **the same model, hyper-parameter
 | `tweet_Constraint_Train.csv` | COVID-19 fake news tweets (Constraint@AAAI2021) with the original `real`/`fake` labels |
 | `long_fake_news_after_summerize.csv` | FakeNews Challenge long articles **after summarization** — the finished training set (2000 rows, 1:1 balanced) |
 | `README.md` / `README_EN.md` | Chinese / English documentation |
-| `docs/training_curves.png` / `docs/results_comparison.png` | README figures: 12-epoch training curves and peak-accuracy comparison |
+| `docs/*.png` | README figures and covers: training curves, peak-accuracy comparison, three social-preview variants (dark / light / academic); regenerate with the matching `docs/*.py` |
 | `LICENSE` | MIT License |
 | `.gitignore` | Excludes IDE files, caches, model weights and training artifacts |
 
