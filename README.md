@@ -79,7 +79,7 @@
 
 逐 epoch 记录 `loss_nums` / `score_nums`，用 `showimage` 落盘 `Loss.png` / `Accuracy.png`，并在 cell 13 打印 max / min / mean / std。
 
-> **意义**：论文的逐轮表与三张曲线图（Figure 4.1–4.3）直接来源于此，**结果不是单点汇报而是全轨迹汇报**——这也让"第 3 轮就到平台期、之后 loss 上升"的过拟合特征得以被看见（见 6.2）。
+> **意义**：论文的逐轮表与三张曲线图（Figure 4.1–4.3）直接来源于此，**结果不是单点汇报而是全轨迹汇报**——这也让"第 3 轮就到平台期、之后 loss 上升"的过拟合特征得以被看见（见 7.2）。
 
 ### 2.3 学术意义：一个"有边界的正向结论"
 
@@ -89,7 +89,25 @@
 
 ---
 
-## 3. 目录结构
+## 3. 这个项目值得一看的地方
+
+**一句话**：一张 A100、一个 notebook、三份现成数据，就能跑出一条 96.66% 的假新闻检测基线，并且清楚知道它在哪类数据上会失效。
+
+| 亮点 | 具体是什么 | 对你的用处 |
+| --- | --- | --- |
+| **单卡可跑** | LoRA 只训练 0.10% 参数，Colab A100 40GB 即可完成 7B 微调 | 没有多卡集群也能做 7B 实验，试错成本低 |
+| **数据开箱即用** | LIAR / COVID-19 推文 / FakeNews Challenge 三套数据已折叠标签、统一成 `text` + `Type` 两列并入库 | 省掉找数据、对齐标签口径的前期工作 |
+| **分数可直接引用** | 96.66% / 95.33% / 63.98% 三组结果 + 5 个基线（SVM、KnowBert-W+W、Naive Bayes、Decision Tree）对照表 | 可直接搬进论文或汇报的对比表，不必再自己找 baseline |
+| **代码即文档** | 25 个 cell 按"装环境 → 加载模型 → 清洗 → 训练 → 出图 → 存权重"线性排列，切换数据集只改 2 个变量 | 照着 cell 顺序点一遍就能复现，不用通读整个仓库 |
+| **论文素材成套** | 中英双语 README + 39 页答辩 PDF + 完整研究报告 DOCX + MIT 许可 | 可直接当毕业设计 / 课程项目的骨架复用 |
+| **可迁移到自己领域** | 只要准备 `text` + `Type` 两列数据（医疗谣言、金融传闻、电商刷评、舆情），改 data cell 即可微调 | 换领域几乎零改代码 |
+| **连"失败"也有价值** | 如实报告 LIAR 仅 63.98%、长新闻上决策树反超——说明 LLM 增益存在边界 | 写讨论章节时有真实的负结果可写，而不是只报喜 |
+
+**适合谁**：想入门 LLM 微调的学生（有完整可跑的最小闭环）、需要一条可复现基线的论文作者（有对照数据与逐轮轨迹）、要做谣言或假新闻识别原型的工程师（有现成数据口径与推理管线）。
+
+---
+
+## 4. 目录结构
 
 | 文件 | 说明 |
 | --- | --- |
@@ -107,7 +125,7 @@
 
 ---
 
-## 4. 数据集与标签口径
+## 5. 数据集与标签口径
 
 | 数据集 | 文件 | 规模 | 原始标签 | 本项目口径 |
 | --- | --- | --- | --- | --- |
@@ -119,9 +137,9 @@
 
 ---
 
-## 5. 方法细节
+## 6. 方法细节
 
-### 5.1 文本清洗（4 个级联规则）
+### 6.1 文本清洗（4 个级联规则）
 
 对 `text` 列依次执行：
 
@@ -130,14 +148,14 @@
 3. `remove_html`：`<.*?>` 去 HTML 标签；
 4. `remove_multiplechars`：`(.)\1{3,}` → `\1`，压缩 4 个以上的重复字符。
 
-### 5.2 长文本摘要压缩（关键工程点）
+### 6.2 长文本摘要压缩（关键工程点）
 
 LLaMA2 在 Colab A100 40GB 上处理约 400 词以上文本会显存溢出，因此超过 200 词的样本用 `transformers.pipeline("summarization")` 压缩：
 
 - 参数：`max_length=200, min_length=60, length_penalty=2.0, max_time=120`
 - 兜底：摘要抛异常时直接取前 199 个词；不足 200 词则原样返回
 
-### 5.3 LoRA 配置
+### 6.3 LoRA 配置
 
 ```python
 LoraConfig(
@@ -152,7 +170,7 @@ LoraConfig(
 
 分类模型加载要点：`torch_dtype=torch.float16`、`device_map='cuda:0'`、`num_labels=2`；tokenizer `use_fast=False`、`trust_remote_code=True`、`padding_side="left"`、`pad_token="<|endoftext|>"`，并 `resize_token_embeddings`。
 
-### 5.4 训练与评估
+### 6.4 训练与评估
 
 - 自定义 `CustomDataset` 只返回索引，真实取数在训练循环里按索引切片（省内存，避免把全量 token 化后驻留显存）
 - 优化器 `AdamW(lr=1e-5)`，损失 `CrossEntropyLoss`，`batch_size=2`、`drop_last=True`、`shuffle=True`
@@ -160,7 +178,7 @@ LoraConfig(
 - 训练集规模按数据集切换（notebook 里以注释形式保留了各数据集的 `earlyStopAtTrainBatchIdx` / `earlyStopAtValBatchIdx`：LIAR 3400/299，Twitter 850/100）
 - 权重导出：`model.save_pretrained("train_model")`、`lora_model.save_pretrained("./train_lora")`
 
-### 5.5 实验环境
+### 6.5 实验环境
 
 | 项 | 值 |
 | --- | --- |
@@ -172,9 +190,9 @@ LoraConfig(
 
 ---
 
-## 6. 实验结果
+## 7. 实验结果
 
-### 6.1 跨数据集汇总（12 epoch 内最优）
+### 7.1 跨数据集汇总（12 epoch 内最优）
 
 | 模型 | LIAR | COVID-19 | FakeNews Challenge |
 | --- | --- | --- | --- |
@@ -184,7 +202,7 @@ LoraConfig(
 | Naive Bayes | – | – | 93.73% |
 | Decision Tree | – | – | 99.55% |
 
-### 6.2 FakeNews Dataset 逐 epoch 曲线（notebook 实际输出）
+### 7.2 FakeNews Dataset 逐 epoch 曲线（notebook 实际输出）
 
 | Epoch | Loss | Accuracy |
 | --- | --- | --- |
@@ -198,7 +216,7 @@ LoraConfig(
 
 统计：最高 0.9667，最低 0.8433，均值 0.9494，标准差 0.0344。第 3 个 epoch 起准确率就进入平台期，之后 loss 缓慢上升——典型的小样本过拟合信号，训练轮数可以砍到 5–6 轮。
 
-### 6.3 现象解读
+### 7.3 现象解读
 
 - **数据质量决定上限**：FakeNews Challenge 长新闻有完整的叙事与论证结构，LLM 的上下文建模优势能发挥；LIAR 是单句政治声明、标签本身带主观判定，模型难以从 100 余词的陈述里判定真伪。
 - **优势不是全面的**：长新闻上决策树（99.55%）反超 LLaMA2，说明在该数据集上"词面特征"已足够，LLM 的增益有限。
@@ -206,7 +224,7 @@ LoraConfig(
 
 ---
 
-## 7. 如何运行
+## 8. 如何运行
 
 1. **环境**：需要 CUDA GPU（`flash-attn` 仅支持 A100/H100，其他卡需跳过该条安装）。逐条执行 notebook 第 1 个 cell 的 `pip install`。
 2. **模型**：首次运行会从 HuggingFace 拉取 `togethercomputer/Llama-2-7B-32K-Instruct`（约 13GB fp16），需可访问 HF（国内可换 ModelScope 同名或镜像权重）。
@@ -217,7 +235,28 @@ LoraConfig(
 
 ---
 
-## 8. 参考文献（节选）
+## 9. 未来研究方向与热点
+
+按"与本项目的衔接度"排序，越靠前越容易在现有代码上直接做起。
+
+| 方向 | 具体切入点 | 怎么接到本项目 |
+| --- | --- | --- |
+| **① 下一代参数高效微调** | QLoRA 4bit、DoRA、AdaLoRA（秩自适应）、LoRA+ 分层学习率 | 替换 `LoraConfig` 与量化加载，把 7B 从 40GB 显存压到 24GB 级显卡 |
+| **② 长文本不再靠摘要** | 模型本身已有 32K 上下文，可改滑窗分段 + 层次注意力 / 段落级聚合，或直接长上下文微调 | 替换 `summarize_text`，用原文训练，做"摘要 vs 不摘要"的 A/B 对照 |
+| **③ RAG + 事实核查** | 检索维基、权威媒体、Google Fact Check，让模型判断"证据是否支持该陈述"，而非"像不像假新闻" | 在 `text` 旁加 `evidence` 列，改造成 NLI 式三分类（支持 / 反驳 / 无信息） |
+| **④ 可解释性与推理链** | 输出判定理由与关键证据句，配合 token attribution 可视化 | 保留分类头，另加解释头做多任务，或换 `LlamaForCausalLM` 生成理由 |
+| **⑤ 多模态假新闻** | 图文一致性校验、视频 + 字幕的跨模态检测（SpotFake 一类路线） | 文本塔换 CLIP 文本端，加图像塔，二分类骨架保留 |
+| **⑥ 跨域与跨语言** | LIAR → COVID 的域迁移、中文与马来语低资源 few-shot | 手头已有三个异构域，天然可做 domain adaptation 实验 |
+| **⑦ 对抗鲁棒性** | 改写攻击、风格迁移攻击（把假新闻改写成新闻体）、对抗训练 | 在清洗后插一个 attack 模块，测攻击前后的 accuracy 落差 |
+| **⑧ 评测规范化** | 补 F1 / 宏平均 / 校准误差 ECE / 混淆矩阵，并报告置信区间 | 当前只有 Accuracy，是最容易补齐的一块 |
+| **⑨ AIGC 文本检测** | 检测大模型生成内容（水印、困惑度特征、来源追溯 C2PA） | 同一套管线换标签，做"人写 vs 机写"二分类 |
+| **⑩ 人机协同流程** | 模型出候选 + 人工核查员复核，核算每千条的成本与准确率增益 | 部署层扩展，与训练解耦 |
+
+**最容易出成果的起点**：**QLoRA 量化 + 补齐 F1/宏平均 + 长文本不摘要对照**这三件事都在现有 notebook 上改几十行即可，且天然构成一篇短论文的实验章节——既有"更省显存"的工程收益，又有"摘要是否损伤精度"的可检验结论。
+
+---
+
+## 10. 参考文献（节选）
 
 - Dai, Z., et al. *LLaMA: Open and Efficient Foundation Language Models*. NeurIPS, 2022.
 - Hu, E. J., et al. *LoRA: Low-Rank Adaptation of Large Language Models*. arXiv:2106.09685, 2021.
@@ -229,7 +268,7 @@ LoraConfig(
 
 ---
 
-## 9. 许可协议
+## 11. 许可协议
 
 本仓库代码与文档以 **MIT License** 发布，见 [LICENSE](LICENSE)，可自由使用、修改与分发（保留版权声明）。
 
