@@ -118,6 +118,7 @@ Once everything is reduced to `text` + `Type`, **the same model, hyper-parameter
 | `tweet_Constraint_Train.csv` | COVID-19 fake news tweets (Constraint@AAAI2021) with the original `real`/`fake` labels |
 | `long_fake_news_after_summerize.csv` | FakeNews Challenge long articles **after summarization** — the finished training set (2000 rows, 1:1 balanced) |
 | `README.md` / `README_EN.md` | Chinese / English documentation |
+| `docs/training_curves.png` / `docs/results_comparison.png` | README figures: 12-epoch training curves and peak-accuracy comparison |
 | `LICENSE` | MIT License |
 | `.gitignore` | Excludes IDE files, caches, model weights and training artifacts |
 
@@ -202,6 +203,8 @@ Loading the classifier: `torch_dtype=torch.float16`, `device_map='cuda:0'`, `num
 | Naive Bayes | – | – | 93.73% |
 | Decision Tree | – | – | 99.55% |
 
+![Peak accuracy vs. prior methods](docs/results_comparison.png)
+
 ### 7.2 Per-Epoch Curve on the FakeNews Dataset (actual notebook output)
 
 | Epoch | Loss | Accuracy |
@@ -213,6 +216,8 @@ Loading the classifier: `torch_dtype=torch.float16`, `device_map='cuda:0'`, `num
 | 5 | 0.1771 | 0.9533 |
 | 6 | 0.1614 | **0.9667** |
 | 7–12 | 0.162 → 0.201 | 0.9633 (flat) |
+
+![Training curves on three datasets over 12 epochs](docs/training_curves.png)
 
 Statistics: max 0.9667, min 0.8433, mean 0.9494, std 0.0344. Accuracy plateaus from epoch 3 while loss drifts slowly upward — a textbook small-sample overfitting signature, so 5–6 epochs would be enough.
 

@@ -118,6 +118,7 @@
 | `tweet_Constraint_Train.csv` | COVID-19 假新闻推文数据（Constraint@AAAI2021），原始 `real`/`fake` 标签 |
 | `long_fake_news_after_summerize.csv` | FakeNews Challenge 长新闻经**摘要压缩后**的成品训练集（2000 条，1:1 平衡） |
 | `README.md` / `README_EN.md` | 中文 / 英文文档 |
+| `docs/training_curves.png` / `docs/results_comparison.png` | README 用图：12 轮训练曲线、与既有方法的峰值准确率对比 |
 | `LICENSE` | MIT 许可协议 |
 | `.gitignore` | 排除 IDE、缓存、模型权重与训练产物 |
 
@@ -202,6 +203,8 @@ LoraConfig(
 | Naive Bayes | – | – | 93.73% |
 | Decision Tree | – | – | 99.55% |
 
+![与既有方法的峰值准确率对比](docs/results_comparison.png)
+
 ### 7.2 FakeNews Dataset 逐 epoch 曲线（notebook 实际输出）
 
 | Epoch | Loss | Accuracy |
@@ -213,6 +216,8 @@ LoraConfig(
 | 5 | 0.1771 | 0.9533 |
 | 6 | 0.1614 | **0.9667** |
 | 7–12 | 0.162 → 0.201 | 0.9633（持平） |
+
+![三个数据集 12 轮训练曲线](docs/training_curves.png)
 
 统计：最高 0.9667，最低 0.8433，均值 0.9494，标准差 0.0344。第 3 个 epoch 起准确率就进入平台期，之后 loss 缓慢上升——典型的小样本过拟合信号，训练轮数可以砍到 5–6 轮。
 
