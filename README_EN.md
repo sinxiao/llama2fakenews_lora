@@ -100,6 +100,8 @@ Once everything is reduced to `text` + `Type`, **the same model, hyper-parameter
 | `tweet_Constraint_Train.csv` | COVID-19 fake news tweets (Constraint@AAAI2021) with the original `real`/`fake` labels |
 | `long_fake_news_after_summerize.csv` | FakeNews Challenge long articles **after summarization** — the finished training set (2000 rows, 1:1 balanced) |
 | `README.md` / `README_EN.md` | Chinese / English documentation |
+| `LICENSE` | MIT License |
+| `.gitignore` | Excludes IDE files, caches, model weights and training artifacts |
 
 > Note: `./long_True.csv` and `./long_Fake.csv` (the raw long-article files read by the notebook) are **not included**; only the summarized `long_fake_news_after_summerize.csv` is committed. Rerunning the summarization step requires those two files.
 
@@ -224,3 +226,15 @@ Statistics: max 0.9667, min 0.8433, mean 0.9494, std 0.0344. Accuracy plateaus f
 - Vaswani, A., et al. *Attention is all you need*. NeurIPS, 2017.
 
 The full list of 61 references is in `Final_report_xuhuajie_for_resherch.docx`.
+
+---
+
+## 9. License
+
+The code and documentation in this repository are released under the **MIT License** — see [LICENSE](LICENSE). You may use, modify and redistribute them freely while keeping the copyright notice.
+
+Two third-party constraints still apply:
+
+- The pretrained weights `togethercomputer/Llama-2-7B-32K-Instruct` are governed by the **Meta Llama 2 Community License**; commercial use requires checking those terms separately.
+- `liar_*.csv`, `tweet_Constraint_Train.csv` and the FakeNews Challenge articles remain the property of their respective publishers; they are included here for academic reproduction only.
+

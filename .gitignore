@@ -1,17 +1,40 @@
-# macOS
+# ---- OS ----
 .DS_Store
+Thumbs.db
 
-# IDE (PyCharm / IntelliJ)
+# ---- IDE / editor (PyCharm / IntelliJ / VS Code) ----
 .idea/
 *.iml
+.vscode/
+*.swp
 
-# Python
+# ---- Python ----
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+*.egg-info/
+venv/
+.venv/
 
-# Model / training artifacts produced by the notebook
+# ---- Secrets / local config ----
+.env
+.env.*
+*.token
+
+# ---- HuggingFace / torch caches ----
+.cache/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# ---- Training artifacts produced by llmfakenews.ipynb ----
 train_model/
 train_lora/
 Loss.png
 Accuracy.png
+
+# ---- Logs ----
+*.log
+nohup.out

@@ -100,6 +100,8 @@
 | `tweet_Constraint_Train.csv` | COVID-19 假新闻推文数据（Constraint@AAAI2021），原始 `real`/`fake` 标签 |
 | `long_fake_news_after_summerize.csv` | FakeNews Challenge 长新闻经**摘要压缩后**的成品训练集（2000 条，1:1 平衡） |
 | `README.md` / `README_EN.md` | 中文 / 英文文档 |
+| `LICENSE` | MIT 许可协议 |
+| `.gitignore` | 排除 IDE、缓存、模型权重与训练产物 |
 
 > 注意：notebook 中读取的 `./long_True.csv`、`./long_Fake.csv`（长新闻原始数据）**未包含在仓库中**，只有摘要后的 `long_fake_news_after_summerize.csv`。若要重跑摘要环节，需自备这两个文件。
 
@@ -224,3 +226,15 @@ LoraConfig(
 - Vaswani, A., et al. *Attention is all you need*. NeurIPS, 2017.
 
 完整 61 条参考文献见 `Final_report_xuhuajie_for_resherch.docx`。
+
+---
+
+## 9. 许可协议
+
+本仓库代码与文档以 **MIT License** 发布，见 [LICENSE](LICENSE)，可自由使用、修改与分发（保留版权声明）。
+
+需要注意两点第三方约束：
+
+- 预训练权重 `togethercomputer/Llama-2-7B-32K-Instruct` 受 **Meta Llama 2 Community License** 约束，商用需另行确认条款；
+- `liar_*.csv`、`tweet_Constraint_Train.csv` 及 FakeNews Challenge 长新闻的版权归各自数据发布方所有，本仓库仅做学术复现使用。
+
